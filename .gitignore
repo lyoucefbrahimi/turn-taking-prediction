@@ -20,3 +20,5 @@ data/*.csv
 _archive/
 _trash/
 .DS_Store
+!core/asset/
+!core/asset/**
