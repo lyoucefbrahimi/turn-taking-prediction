@@ -3,7 +3,7 @@
 This repository contains multiple variants of a Voice Activity Projection (VAP)-style turn-taking model.
 
 ## Structure
-- `core/`: baseline implementation (NOATT).
+- `core/`: baseline implementation (Original VAP).
 - `variants/`: per-variant overrides. Each variant folder contains only the files that differ from `core/`.
 
 ## Running a variant (overlay mechanism)
