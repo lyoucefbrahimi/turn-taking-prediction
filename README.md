@@ -20,3 +20,14 @@ Available variants:
 
 ## Data
 No Switchboard/OHIO raw data is included in this repository. Dataset preparation is handled by scripts in the codebase.
+
+## Acknowledgements
+
+This work is based on the original **Voice Activity Projection (VAP)** model.
+
+- Original paper: *Multilingual Turn-taking Prediction Using Voice Activity Projection*
+- Original repository: https://github.com/inokoj/VAP-Realtime/tree/main
+
+The code in this repository reuses and adapts parts of the original implementation.
+It has been modified to support multimodal inputs (e.g. text), simplified
+architectures, and multiple ablation variants for research purposes.
