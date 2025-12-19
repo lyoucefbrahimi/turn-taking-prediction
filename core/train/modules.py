@@ -286,18 +286,18 @@ class TransformerLayer(nn.Module):
         return x, self_attn_weights, cross_attn_weights
 
 
-# class TransformerStereoLayer(TransformerLayer):
-#     def forward(
-#         self,
-#         x1: torch.Tensor,
-#         x2: torch.Tensor,
-#         mask: Optional[torch.Tensor] = None,
-#     ):
-#         # sa1w: self-attention-weights 1
-#         # ca1w: cross-attention-weights 1
-#         z1, sa1w, ca1w = super().forward(x=x1, src=x2, mask=mask)
-#         z2, sa2w, ca2w = super().forward(x=x2, src=x1, mask=mask)
-#         return z1, z2, [sa1w, ca1w, sa2w, ca2w]
+class TransformerStereoLayer(TransformerLayer):
+    def forward(
+        self,
+        x1: torch.Tensor,
+        x2: torch.Tensor,
+        mask: Optional[torch.Tensor] = None,
+    ):
+        # sa1w: self-attention-weights 1
+        # ca1w: cross-attention-weights 1
+        z1, sa1w, ca1w = super().forward(x=x1, src=x2, mask=mask)
+        z2, sa2w, ca2w = super().forward(x=x2, src=x1, mask=mask)
+        return z1, z2, [sa1w, ca1w, sa2w, ca2w]
 
 
 class GPT(nn.Module):
@@ -372,55 +372,55 @@ class GPT(nn.Module):
         return ret
 
 
-# class GPTStereo(GPT):
-#     def _build_layers(self):
-#         layers = []
-#         for _ in range(self.num_layers):
-#             layers.append(
-#                 TransformerStereoLayer(
-#                     dim=self.dim,
-#                     ffn_dim=self.dff,
-#                     num_heads=self.num_heads,
-#                     ffn_activation=self.activation,
-#                     dropout=self.dropout,
-#                     cross_attention=True,
-#                     context_limit=self.context_limit
-#                 )
-#             )
-#         self.layers = nn.ModuleList(layers)
+class GPTStereo(GPT):
+    def _build_layers(self):
+        layers = []
+        for _ in range(self.num_layers):
+            layers.append(
+                TransformerStereoLayer(
+                    dim=self.dim,
+                    ffn_dim=self.dff,
+                    num_heads=self.num_heads,
+                    ffn_activation=self.activation,
+                    dropout=self.dropout,
+                    cross_attention=True,
+                    context_limit=self.context_limit
+                )
+            )
+        self.layers = nn.ModuleList(layers)
 
-#         # Combine output from both 'towers'
-#         self.combinator = Combinator(dim=self.dim, activation="GELU")
+        # Combine output from both 'towers'
+        self.combinator = Combinator(dim=self.dim, activation="GELU")
 
-#     def forward(
-#         self, x1: torch.Tensor, x2: torch.Tensor, attention: bool = False
-#     ) -> Dict[str, torch.Tensor]:
+    def forward(
+        self, x1: torch.Tensor, x2: torch.Tensor, attention: bool = False
+    ) -> Dict[str, torch.Tensor]:
 
-#         self_attn_a = []
-#         self_attn_b = []
-#         cross_attn_a = []
-#         cross_attn_b = []
-#         for layer in self.layers:
-#             x1, x2, attn_list = layer(x1=x1, x2=x2)
-#             if attention:
-#                 # [sa1w, ca1w, sa2w, ca2w] = attn_list
-#                 self_attn_a.append(attn_list[0])
-#                 cross_attn_a.append(attn_list[1])
-#                 self_attn_b.append(attn_list[2])
-#                 cross_attn_b.append(attn_list[3])
+        self_attn_a = []
+        self_attn_b = []
+        cross_attn_a = []
+        cross_attn_b = []
+        for layer in self.layers:
+            x1, x2, attn_list = layer(x1=x1, x2=x2)
+            if attention:
+                # [sa1w, ca1w, sa2w, ca2w] = attn_list
+                self_attn_a.append(attn_list[0])
+                cross_attn_a.append(attn_list[1])
+                self_attn_b.append(attn_list[2])
+                cross_attn_b.append(attn_list[3])
 
-#         x = self.combinator(x1, x2)
-#         ret = {"x": x, "x1": x1, "x2": x2}
+        x = self.combinator(x1, x2)
+        ret = {"x": x, "x1": x1, "x2": x2}
 
-#         if attention:
-#             # B, num_layers, num_heads, N, N
-#             self_attn_a = torch.stack(self_attn_a, dim=1)  # stack on layer dim
-#             self_attn_b = torch.stack(self_attn_b, dim=1)  # stack on layer dim
-#             cross_attn_a = torch.stack(cross_attn_a, dim=1)  # stack on layer dim
-#             cross_attn_b = torch.stack(cross_attn_b, dim=1)  # stack on layer dim
-#             ret["self_attn"] = torch.stack([self_attn_a, self_attn_b], dim=1)
-#             ret["cross_attn"] = torch.stack([cross_attn_a, cross_attn_b], dim=1)
-#         return ret
+        if attention:
+            # B, num_layers, num_heads, N, N
+            self_attn_a = torch.stack(self_attn_a, dim=1)  # stack on layer dim
+            self_attn_b = torch.stack(self_attn_b, dim=1)  # stack on layer dim
+            cross_attn_a = torch.stack(cross_attn_a, dim=1)  # stack on layer dim
+            cross_attn_b = torch.stack(cross_attn_b, dim=1)  # stack on layer dim
+            ret["self_attn"] = torch.stack([self_attn_a, self_attn_b], dim=1)
+            ret["cross_attn"] = torch.stack([cross_attn_a, cross_attn_b], dim=1)
+        return ret
 
 
 class Combinator(nn.Module):

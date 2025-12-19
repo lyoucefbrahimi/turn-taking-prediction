@@ -146,9 +146,9 @@ def get_run_name(configs) -> str:
     s = "VapGPT"
     s += f"_{configs['model'].frame_hz}Hz"
     s += f"_ad{configs['data'].audio_duration}s"
-    #s += f"_{configs['model'].channel_layers}"
-    #s += str(configs["model"].cross_layers)
-    #s += str(configs["model"].num_heads)
+    s += f"_{configs['model'].channel_layers}"
+    s += str(configs["model"].cross_layers)
+    s += str(configs["model"].num_heads)
     
     # if configs["model"].encoder_type == "cpc":
     #     s += "_cpc"
@@ -316,7 +316,7 @@ def train() -> None:
     trainer = pl.Trainer(
         logger=logger,
         callbacks=callbacks,
-        strategy=DDPStrategy(find_unused_parameters=True),
+        strategy=DDPStrategy(find_unused_parameters=bool_find_unused_parameters),
         **cfg_dict
     )
 
@@ -338,11 +338,6 @@ class VAPModel(VapGPT, pl.LightningModule):
 
         self.opt_conf = opt_conf
         self.event_conf = event_conf
-
-        self.hs2_preds_all = []
-        self.hs2_targets_all = []
-        self.hs2_probs_all = []
-
 
         # Training params
         self.save_hyperparameters()
@@ -738,12 +733,6 @@ class VAPModel(VapGPT, pl.LightningModule):
             )
             preds = preds_objective
             targets = targets_objective
-
-            if preds["hs2"] is not None and targets["hs2"] is not None:
-                self.hs2_preds_all += [torch.round(p).item() for p in preds["hs2"] if not torch.isnan(p)]
-                self.hs2_targets_all += [t.item() for t in targets["hs2"] if not torch.isnan(t)]
-                self.hs2_probs_all += [p.item() for p in preds["hs2"] if not torch.isnan(p)]
-
 
             #preds["lid"] = preds_objective["lid"]
             #targets["lid"] = targets_objective["lid"]

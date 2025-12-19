@@ -235,19 +235,6 @@ def evaluate() -> None:
     df.to_csv(filepath, index=False)
     print("Saved to -> ", filepath)
     
-    from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay
-    import matplotlib.pyplot as plt
-
-    cm = confusion_matrix(model.hs2_targets_all, model.hs2_preds_all)
-    disp = ConfusionMatrixDisplay(confusion_matrix=cm, display_labels=["Hold", "Shift"])
-    disp.plot()
-    plt.title("HS2 Confusion Matrix")
-    plt.savefig(join(savepath, "confusion_matrix_hs2.png"))
-    plt.close()
-    
-    np.save(join(savepath, "hs2_y_true.npy"), model.hs2_targets_all)
-    np.save(join(savepath, "hs2_y_pred.npy"), model.hs2_preds_all)
-    np.save(join(savepath, "hs2_y_prob.npy"), model.hs2_probs_all)
     # print("Added to -> ", filepath)
     
 
