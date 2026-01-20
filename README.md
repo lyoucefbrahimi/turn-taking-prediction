@@ -14,6 +14,7 @@ Run a variant (example: NOCROSS):
   PYTHONPATH=variants/NOCROSS:core python core/train.py
 
 Available variants:
+- NOATT
 - NOCROSS
 - SAVAD
 - VAD
