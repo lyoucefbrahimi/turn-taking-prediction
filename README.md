@@ -18,7 +18,7 @@ Available variants:
 - NOCROSS
 - SAVAD
 - VAD
-- TEXT_SPEECH
+- TEXT_SPEECH 
 
 ## Data
 No Switchboard/OHIO raw data is included in this repository. Dataset preparation is handled by scripts in the codebase.
