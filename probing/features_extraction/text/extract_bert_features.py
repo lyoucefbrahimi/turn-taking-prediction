@@ -4,9 +4,10 @@ from datetime import datetime
 import json
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
+import os
+import random
 
 import numpy as np
-import pytorch_lightning as pl
 import torch
 from torch.utils.data import DataLoader
 from torch.utils.data._utils.collate import default_collate
@@ -45,7 +46,13 @@ class DataConfig:
             }
         )
 
-
+def seed_everything(seed: int):
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
+    os.environ["PYTHONHASHSEED"] = str(seed)
+    
 # ─────────────────────────────────────────────────────────────────────────────
 # BERT text encoder
 # ─────────────────────────────────────────────────────────────────────────────
@@ -54,7 +61,7 @@ class BERTTextEncoder:
     """
     Encodes a list of strings with BERT and returns the [CLS] token embedding.
 
-    Stereo text pipeline (mirrors the original CPC stereo pipeline):
+    Stereo text pipeline :
         encode(text_spk0) → v_A  (768,)
         encode(text_spk1) → v_B  (768,)
         np.concatenate([v_A, v_B]) → v_event  (1536,)
@@ -160,7 +167,7 @@ def collate_with_aligned_transcript(batch):
 # ─────────────────────────────────────────────────────────────────────────────
 
 def parse_args():
-    parser = ArgumentParser("Extract event-level speaker-separated BERT text embeddings")
+    parser = ArgumentParser("Extract event-level speaker BERT text embeddings")
     parser.add_argument("--seed",        type=int, default=1)
     parser.add_argument("--output_dir",  type=str, required=True)
     parser.add_argument("--devices",     type=str, default="0")
@@ -289,7 +296,7 @@ def extract_speaker_texts(
 ) -> Optional[Dict]:
     """
     For every event return the words spoken by each speaker inside the
-    context window [end - pool_context_time, end].
+    context window preceding the event. The context window is defined by pool_context_time
 
     Returns a dict with:
         text_spk0 / text_spk1   : List[str]
@@ -386,10 +393,6 @@ def encode_text_with_bert(
     return np.concatenate([v_A, v_B], axis=-1)  # (N, 1536)
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# save helpers
-# ─────────────────────────────────────────────────────────────────────────────
-
 def save_split_text_embeddings(
     output_dir: Path,
     split_name: str,
@@ -430,7 +433,7 @@ def save_split_audit_csv(
     data: Dict,
     sample_index: np.ndarray,
 ) -> Path:
-    """Save a human-readable CSV for auditing the extracted texts."""
+    """Save a human-readable CSV."""
     import csv
 
     out_path = output_dir / f"texts_{split_name}.csv"
@@ -581,7 +584,6 @@ def extract_split(
             "spk1_empty_flag": np.concatenate(spk1_empty_parts),
         }
 
-    # Run BERT encoding in one efficient pass over all accumulated texts
     n_events = len(accumulated["text_spk0"])
     if n_events > 0:
         print(f"[{split_name}] Running BERT encoding ({n_events} events) …")
@@ -619,14 +621,10 @@ def extract_split(
     }
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# main()
-# ─────────────────────────────────────────────────────────────────────────────
-
 def main():
     args, data_conf, event_conf = parse_args()
 
-    pl.seed_everything(args.seed)
+    seed_everything(args.seed)
     everything_deterministic()
 
     output_dir = Path(args.output_dir)
