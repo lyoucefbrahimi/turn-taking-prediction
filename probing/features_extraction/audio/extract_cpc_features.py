@@ -1,3 +1,6 @@
+import os
+import random
+
 from argparse import ArgumentParser
 from dataclasses import asdict, dataclass
 from datetime import datetime
@@ -6,7 +9,6 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 import numpy as np
-import pytorch_lightning as pl
 import torch
 import torch.nn as nn
 from torch import Tensor
@@ -15,7 +17,7 @@ from torch.utils.data import DataLoader
 from dataset import VapDataset
 from encoder import EncoderCPC
 from events import EventConfig, HoldShift, TurnTakingEvents
-from model_perevent import ModelConfig
+from model import ModelConfig
 from utils import everything_deterministic
 
 
@@ -46,7 +48,13 @@ class DataConfig:
             }
         )
 
-
+def seed_everything(seed: int):
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
+    os.environ["PYTHONHASHSEED"] = str(seed)
+    
 class CPCFeatureExtractor(nn.Module):
     def __init__(self, conf: Optional[ModelConfig] = None):
         super().__init__()
@@ -337,7 +345,7 @@ def save_split(output_dir: Path, split_name: str, data: Dict[str, np.ndarray]):
 def main():
     args, model_conf, data_conf, event_conf = parse_args()
 
-    pl.seed_everything(args.seed)
+    seed_everything(args.seed)
     everything_deterministic()
 
     output_dir = Path(args.output_dir)
