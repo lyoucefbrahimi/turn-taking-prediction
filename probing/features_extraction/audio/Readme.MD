@@ -8,7 +8,7 @@ Extracts turn-taking features from dialogue audio using a pretrained CPC encoder
 - A pretrained CPC checkpoint (`60k_epoch4-d0f474de.pt`)
 
 ```bash
-$ pip install -r requirements-train.txt
+$ pip install -r Requirements.txt
 ```
 
 
