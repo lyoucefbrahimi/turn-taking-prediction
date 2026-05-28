@@ -1,11 +1,13 @@
-# Audio Probing — CPC Features
+# Probing — CPC Features / BERT Features 
 
-Extracts turn-taking features from dialogue audio using a pretrained CPC encoder, then pools them around shift/hold events for probing classification.
+Extracts turn-taking features from dialogue using a pretrained CPC encoder for audio and a pretrained Bert encoder for text.
 
 ## Requirements
 
-- Three CSV files (train / val / test) — same format as VAP
-- A pretrained CPC checkpoint (`60k_epoch4-d0f474de.pt`)
+- Three CSV files (train / val / test) — same format as VAP ( info here : core/train/README.md)
+- A pretrained CPC checkpoint (core/asset/60k_epoch4-d0f474de.pt)
+- We use bert-base-uncased, downloaded from Hugging Face, as the text encoder for extracting event-level BERT embeddings: https://huggingface.co/google-bert/bert-base-uncased
+
 
 ```bash
 $ pip install -r Requirements.txt
@@ -30,6 +32,21 @@ python extract_cpc_features.py \
   --data_num_workers 4 \
   --devices 0 \
   --seed 0
+```
+
+```bash
+python extract_bert_features.py \
+    --data_train_path path/to/train.csv \
+    --data_val_path path/to/validation.csv \
+    --data_test_path path/to/test.csv \
+    --event_frame_hz 50 \
+    --event_pool_context_time 2 \
+    --balance_pred_shift_neg 1 \
+    --output_dir path/to/output_dir \
+    --data_batch_size 8 \
+    --data_num_workers 4 \
+    --devices 0 \
+    --seed 0
 ```
 
 ## Important Arguments
@@ -65,7 +82,5 @@ Each `features_*.npz` file contains:
 - `end`: event end frame.
 - `speaker`: event speaker id.
 - `sample_index`: row index of the source CSV sample.
-
-For the current CPC setup, `X` is usually 512-dimensional because speaker A and speaker B CPC embeddings are concatenated.
 
 `manifest.json` stores the run configuration and split statistics.
