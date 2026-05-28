@@ -1,4 +1,5 @@
 # Probing — CPC Features / BERT Features 
+**Work in progress:** This repository is under active development. The current version is not final, and updates will be added progressively
 
 Extracts turn-taking features from dialogue using a pretrained CPC encoder for audio and a pretrained Bert encoder for text.
 

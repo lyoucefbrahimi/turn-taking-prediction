@@ -1,4 +1,5 @@
 # VAP turn-taking variants (core + overlays)
+**Work in progress:** This repository is under active development. The current version is not final, and updates will be added progressively
 
 This repository contains multiple variants of a Voice Activity Projection (VAP)-style turn-taking model.
 
