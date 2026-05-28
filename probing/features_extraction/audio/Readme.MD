@@ -4,7 +4,8 @@ Extracts turn-taking features from dialogue using a pretrained CPC encoder for a
 
 ## Requirements
 
-- Three CSV files (train / val / test) — same format as VAP ( info here : core/train/README.md)
+- Three CSV files (train / val / test) — same format as VAP ( info here : core/train/README.md), for text probing The input CSV must include an additional aligned_transcript column containing word-level speaker-aligned transcripts.
+
 - A pretrained CPC checkpoint (core/asset/60k_epoch4-d0f474de.pt)
 - We use bert-base-uncased, downloaded from Hugging Face, as the text encoder for extracting event-level BERT embeddings: https://huggingface.co/google-bert/bert-base-uncased
 
