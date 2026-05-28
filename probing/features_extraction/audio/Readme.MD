@@ -7,6 +7,11 @@ Extracts turn-taking features from dialogue audio using a pretrained CPC encoder
 - Three CSV files (train / val / test) — same format as VAP
 - A pretrained CPC checkpoint (`60k_epoch4-d0f474de.pt`)
 
+```bash
+$ pip install -r requirements-train.txt
+```
+
+
 ## Usage
 
 ```bash
