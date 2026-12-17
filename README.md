@@ -8,11 +8,23 @@ This repository contains multiple variants of a Voice Activity Projection (VAP)-
 - `variants/`: per-variant overrides. Each variant folder contains only the files that differ from `core/`.
 
 ## Running a variant (overlay mechanism)
-Run the baseline:
-  PYTHONPATH=core python core/train/train.py
+
+Run the Original Model:
+
+```bash
+python core/train/train.py
+```
 
 Run a variant (example: NOCROSS):
-  PYTHONPATH=variants/NOCROSS:core python core/train.py
+
+```bash
+PYTHONPATH=core/train python variants/NOCROSS/train.py
+```
+
+The variant's directory supplies its overridden modules, while `core/train` supplies
+the shared modules. Replace `NOCROSS` with another variant name to run it.
+See [training instructions](core/train/README.md) for dataset, checkpoint, and
+training arguments.
 
 Available variants:
 - NOATT
