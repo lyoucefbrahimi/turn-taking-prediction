@@ -9,7 +9,7 @@ This repository contains multiple variants of a Voice Activity Projection (VAP)-
 
 ## Running a variant (overlay mechanism)
 Run the baseline:
-  PYTHONPATH=core python core/train.py
+  PYTHONPATH=core python core/train/train.py
 
 Run a variant (example: NOCROSS):
   PYTHONPATH=variants/NOCROSS:core python core/train.py
