@@ -63,6 +63,8 @@ class SymmetricSpeakersCallback(pl.Callback):
                     v = v.flip(-2)  # (B, 2, N_SAMPLES)
                 else:
                     continue
+            elif k == "bert_embeds_per_speaker":
+                    v = v.flip(1)
             batch[k] = v
         return batch
 
